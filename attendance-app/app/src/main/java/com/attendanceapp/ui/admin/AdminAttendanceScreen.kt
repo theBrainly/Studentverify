@@ -1,0 +1,80 @@
+package com.attendanceapp.ui.admin
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.attendanceapp.ui.components.AttendanceStatusBadge
+import com.attendanceapp.ui.components.EmptyState
+import com.attendanceapp.ui.components.ErrorState
+import com.attendanceapp.ui.components.LoadingIndicator
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AdminAttendanceScreen(
+    viewModel: AdminViewModel,
+    onBack: () -> Unit
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.loadAttendance()
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Attendance Records") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        when {
+            uiState.isLoading -> LoadingIndicator(modifier = Modifier.padding(padding))
+            uiState.error != null -> ErrorState(
+                message = uiState.error!!,
+                onRetry = { viewModel.loadAttendance() },
+                modifier = Modifier.padding(padding)
+            )
+
+            uiState.attendanceRecords.isEmpty() -> EmptyState(
+                message = "No attendance records found",
+                modifier = Modifier.padding(padding)
+            )
+
+            else -> LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(uiState.attendanceRecords) { record ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = record.course?.name ?: "Unknown Course",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = record.student?.name ?: "Unknown Student",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            AttendanceStatusBadge(status = record.status)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
