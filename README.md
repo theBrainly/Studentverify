@@ -1,4 +1,4 @@
-# 📋 StudentVerify — Smart Attendance Management System
+# 📋 StudentVerify — Smart Verification Management System
 
 A full-stack attendance management platform combining a **Node.js REST API** with a native **Android app** built in Kotlin + Jetpack Compose. Features dynamic QR code attendance, geolocation-based verification, camera selfie check-ins, and role-based dashboards for students, teachers, and admins.
 
